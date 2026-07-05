@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Weather AI</title>
+    <meta name="description" content="Moderne Wetter-Website mit KI-Chat und futuristischem Design" />
+    <style>
+      :root {
+        --bg: #030711;
+        --panel: #0b1220;
+        --panel-2: #111b2d;
+        --text: #e8f7ff;
+        --muted: #7d8ca7;
+        --cyan: #6ef7ff;
+        --pink: #ff4fd8;
+        --green: #14f195;
+        --border: rgba(110, 247, 255, 0.25);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: radial-gradient(circle at top left, #10213d 0%, var(--bg) 40%, #02050a 100%);
+        color: var(--text);
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .page {
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .nav {
+        max-width: 1200px;
+        margin: 0 auto 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        background: rgba(11, 18, 32, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        backdrop-filter: blur(12px);
+      }
+
+      .logo {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--cyan);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 16px;
+        color: var(--muted);
+      }
+
+      .nav-links a:hover { color: var(--cyan); }
+
+      .hero {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+        align-items: center;
+      }
+
+      .hero-card, .panel, .feature-card {
+        background: rgba(11, 18, 32, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset, 0 20px 50px rgba(0,0,0,0.35);
+      }
+
+      .hero-card {
+        padding: 36px;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(20, 241, 149, 0.14);
+        color: var(--green);
+        font-size: 0.8rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        margin: 0 0 12px;
+        line-height: 1.1;
+      }
+
+      .accent { color: var(--cyan); }
+      .accent-2 { color: var(--pink); }
+
+      .hero p {
+        color: var(--muted);
+        font-size: 1.02rem;
+        line-height: 1.7;
+        margin-bottom: 20px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+
+      .input-row input, .input-row button {
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+
+      .input-row input {
+        flex: 1;
+        min-width: 220px;
+        background: rgba(3, 7, 17, 0.9);
+        color: var(--text);
+      }
+
+      .input-row button {
+        background: linear-gradient(90deg, var(--cyan), var(--green));
+        color: #03111d;
+        border: none;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .result-box, .chat-box, .api-box, .world-box {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(3, 7, 17, 0.88);
+        border: 1px solid rgba(255,255,255,0.06);
+      }
+
+      .result-box pre, .chat-box pre, .api-box pre, .world-box pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--text);
+        font-family: inherit;
+        margin: 0;
+      }
+
+      .btn {
+        display: inline-block;
+        border: 1px solid var(--cyan);
+        color: var(--cyan);
+        padding: 12px 16px;
+        border-radius: 999px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+      }
+
+      .btn:hover {
+        background: var(--cyan);
+        color: #03111d;
+        transform: translateY(-2px);
+      }
+
+      .btn.primary {
+        background: linear-gradient(90deg, var(--cyan), var(--green));
+        color: #03111d;
+        border-color: transparent;
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      .weather-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .weather-icon {
+        font-size: 2rem;
+        color: var(--cyan);
+      }
+
+      .mini-chat {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(3, 7, 17, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+      }
+
+      .bubble {
+        padding: 10px 12px;
+        border-radius: 12px;
+        margin: 8px 0;
+        font-size: 0.95rem;
+      }
+
+      .bubble.user { background: rgba(255, 79, 216, 0.16); color: #ffd7f4; }
+      .bubble.ai { background: rgba(110, 247, 255, 0.14); color: #c4fbff; }
+
+      .features {
+        max-width: 1200px;
+        margin: 30px auto 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .section-grid {
+        max-width: 1200px;
+        margin: 24px auto 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .feature-card {
+        padding: 22px;
+      }
+
+      .feature-card h3 { margin-top: 0; color: var(--pink); }
+      .feature-card p { color: var(--muted); line-height: 1.6; }
+
+      .footer {
+        max-width: 1200px;
+        margin: 28px auto 0;
+        text-align: center;
+        color: var(--muted);
+        padding-bottom: 20px;
+      }
+
+      @media (max-width: 900px) {
+        .hero, .features { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <nav class="nav">
+        <div class="logo">Neon Weather AI</div>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#kontakt">Kontakt</a>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <div class="hero-card">
+          <div class="eyebrow">Cyberpunk • KI • Wetter</div>
+          <h1>Dein <span class="accent">intelligentes Wetterportal</span> mit <span class="accent-2">KI-Chat</span>.</h1>
+          <p>
+            Erlebe ein modernes, futuristisches Wetter-Erlebnis mit aktuellen Daten,
+            7-Tage-Vorhersagen und einer klaren, eleganten Oberfläche.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#kontakt">Jetzt entdecken</a>
+            <a class="btn" href="#features">Mehr erfahren</a>
+          </div>
+
+          <div class="input-row" id="kontakt">
+            <input id="cityInput" type="text" placeholder="Stadt eingeben, z. B. Berlin" />
+            <button onclick="loadWeather()">Wetter abrufen</button>
+          </div>
+
+          <div id="weatherResult" class="result-box" style="display:none;"></div>
+
+          <div class="api-box">
+            <label for="weatherApiKey" style="color: var(--muted); display:block; margin-bottom:8px;">Gemini API Key für Wetter-KI</label>
+            <input id="weatherApiKey" type="password" placeholder="Eigenen Gemini-Key eintragen" style="width:100%; margin-bottom:8px;" />
+            <button onclick="saveWeatherKey()" style="width:100%;">Key speichern</button>
+          </div>
+
+          <div class="chat-box" style="margin-top: 14px;">
+            <label for="chatInput" style="color: var(--muted); display:block; margin-bottom:8px;">KI-Chat für allgemeine Fragen</label>
+            <div class="input-row" style="margin-top: 0;">
+              <input id="chatInput" type="text" placeholder="Stelle eine allgemeine Frage..." />
+              <button onclick="sendGeneralChat()">Senden</button>
+            </div>
+            <pre id="chatResult" style="margin-top: 12px;">Die KI-Antwort erscheint hier.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-grid" id="features">
+        <div class="world-box">
+          <h3 style="margin-top:0; color: var(--cyan);">🌍 Wetter der ganzen Welt</h3>
+          <div class="input-row" style="margin-top: 0;">
+            <input id="worldCityInput" type="text" placeholder="z. B. Tokio, New York, Sydney" />
+            <button onclick="loadWorldWeather()">Weltwetter suchen</button>
+          </div>
+          <div id="worldWeatherResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <div class="world-box">
+          <h3 style="margin-top:0; color: var(--pink);">🤖 Allgemeiner KI-Chat</h3>
+          <label for="generalApiKey" style="color: var(--muted); display:block; margin-bottom:8px;">Gemini API Key für allgemeinen KI-Chat</label>
+          <input id="generalApiKey" type="password" placeholder="Eigenen Gemini-Key eintragen" style="width:100%; margin-bottom:8px;" />
+          <button onclick="saveGeneralKey()" style="width:100%;">Key speichern</button>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="feature-card">
+          <h3>Live Wetterdaten</h3>
+          <p>Aktuelle Temperaturen, Luftfeuchtigkeit, Regen und Wind werden elegant dargestellt.</p>
+        </div>
+        <div class="feature-card">
+          <h3>KI-Chat</h3>
+          <p>Frage nach Kleidung, Aktivitäten oder Tipps – die KI antwortet direkt und verständlich.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Moderne UI</h3>
+          <p>Ein dunkles Neon-Design mit glatten Buttons, Hover-Effekten und klarer Struktur.</p>
+        </div>
+      </section>
+
+      <div class="footer">
+        <p>Neon Weather AI • Für GitHub Pages, Netlify oder Vercel geeignet</p>
+      </div>
+    </div>
+
+    <script>
+      const weatherApiKeyInput = document.getElementById('weatherApiKey');
+      const generalApiKeyInput = document.getElementById('generalApiKey');
+      let generalChatCooldownUntil = 0;
+      let worldWeatherCooldownUntil = 0;
+
+      window.addEventListener('DOMContentLoaded', () => {
+        weatherApiKeyInput.value = localStorage.getItem('weatherGeminiKey') || '';
+        generalApiKeyInput.value = localStorage.getItem('generalGeminiKey') || '';
+      });
+
+      function saveWeatherKey() {
+        const key = weatherApiKeyInput.value.trim();
+        if (!key) {
+          alert('Bitte gib zuerst einen Gemini-API-Key ein.');
+          return;
+        }
+        localStorage.setItem('weatherGeminiKey', key);
+        alert('Wetter-KI-Key gespeichert.');
+      }
+
+      function saveGeneralKey() {
+        const key = generalApiKeyInput.value.trim();
+        if (!key) {
+          alert('Bitte gib zuerst einen Gemini-API-Key ein.');
+          return;
+        }
+        localStorage.setItem('generalGeminiKey', key);
+        alert('Allgemeiner KI-Key gespeichert.');
+      }
+
+      async function loadWeather() {
+        const city = document.getElementById('cityInput').value.trim();
+        const resultBox = document.getElementById('weatherResult');
+        if (!city) {
+          resultBox.style.display = 'block';
+          resultBox.innerHTML = '<pre>Bitte gib eine Stadt ein.</pre>';
+          return;
+        }
+
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = '<pre>Lade Wetterdaten...</pre>';
+
+        try {
+          const response = await fetch('/api/weather', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ city })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            resultBox.innerHTML = '<pre>' + (data.error || 'Fehler') + '</pre>';
+            return;
+          }
+
+          const current = data.current || {};
+          const today = data.today || {};
+          resultBox.innerHTML = '<pre>' +
+            'Ort: ' + data.city + '\n' +
+            'Aktuell: ' + (current.temperature_2m ?? '-') + ' °C\n' +
+            'Gefühlt: ' + (current.apparent_temperature ?? '-') + ' °C\n' +
+            'Luftfeuchte: ' + (current.relative_humidity_2m ?? '-') + ' %\n' +
+            'Wind: ' + (current.wind_speed_10m ?? '-') + ' km/h\n' +
+            'Heute Max/Min: ' + (today.temp_max ?? '-') + ' / ' + (today.temp_min ?? '-') + ' °C\n' +
+            'Regenwahrscheinlichkeit: ' + (today.precipitation_prob ?? '-') + '%\n' +
+            '</pre>';
+        } catch (err) {
+          resultBox.innerHTML = '<pre>Verbindung zum Server fehlgeschlagen.</pre>';
+        }
+      }
+
+      async function sendGeneralChat() {
+        const now = Date.now();
+        if (now < generalChatCooldownUntil) {
+          const remaining = Math.ceil((generalChatCooldownUntil - now) / 1000);
+          document.getElementById('chatResult').textContent = `⏳ Bitte warte noch ${remaining}s...`;
+          return;
+        }
+
+        const message = document.getElementById('chatInput').value.trim();
+        const chatResult = document.getElementById('chatResult');
+        const apiKey = localStorage.getItem('generalGeminiKey') || '';
+
+        if (!message) {
+          chatResult.textContent = 'Bitte eine Nachricht eingeben.';
+          return;
+        }
+
+        if (!apiKey) {
+          chatResult.textContent = 'Bitte zuerst einen eigenen Gemini-API-Key im Feld speichern.';
+          return;
+        }
+
+        chatResult.textContent = '🤖 Lade Antwort (kann bis zu 30s dauern bei hoher Last)...';
+
+        try {
+          const response = await fetch('/api/general-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, api_key: apiKey })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            chatResult.textContent = data.error || 'Fehler';
+            if (response.status === 429) {
+              const retrySeconds = Number(data.retry_after || 40);
+              generalChatCooldownUntil = Date.now() + retrySeconds * 1000;
+            }
+            return;
+          }
+
+          generalChatCooldownUntil = Date.now() + 5000;
+          document.getElementById('chatInput').value = '';
+          chatResult.textContent = data.reply || 'Keine Antwort erhalten.';
+        } catch (err) {
+          chatResult.textContent = 'Verbindung zum Server fehlgeschlagen.';
+        }
+      }
+
+      async function loadWorldWeather() {
+        const now = Date.now();
+        if (now < worldWeatherCooldownUntil) {
+          const remaining = Math.ceil((worldWeatherCooldownUntil - now) / 1000);
+          document.getElementById('worldWeatherResult').innerHTML = `<pre>Bitte warte ${remaining} Sekunden, bevor du erneut suchst.</pre>`;
+          return;
+        }
+
+        const city = document.getElementById('worldCityInput').value.trim();
+        const resultBox = document.getElementById('worldWeatherResult');
+        if (!city) {
+          resultBox.style.display = 'block';
+          resultBox.innerHTML = '<pre>Bitte gib eine Stadt ein.</pre>';
+          return;
+        }
+
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = '<pre>Lade Weltwetter...</pre>';
+
+        try {
+          const response = await fetch('/api/world-weather', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ city })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            resultBox.innerHTML = '<pre>' + (data.error || 'Fehler') + '</pre>';
+            if (response.status === 429) {
+              worldWeatherCooldownUntil = Date.now() + 15000;
+            }
+            return;
+          }
+
+          worldWeatherCooldownUntil = Date.now() + 10000;
+          const json = data;
+          const fmt = `
+🌍 ${json.city}
+
+📊 Aktuell:
+  Temperatur: ${json.current_temp}°C (gefühlt ${json.feels_like}°C)
+  Luftfeuchte: ${json.humidity}%
+  Wind: ${json.wind_speed} km/h
+  Regen: ${json.precipitation} mm
+
+📈 Heute:
+  Max/Min: ${json.today_max}°C / ${json.today_min}°C
+  Regenwahrscheinlichkeit: ${json.rain_prob}%
+
+🗓️ Vorhersage (nächste Tage):
+${json.forecast.map(d => `  Tag ${d.day}: ${d.max}°C / ${d.min}°C (${d.rain_prob}% Regen)`).join('\n')}
+          `.trim();
+          resultBox.innerHTML = '<pre>' + fmt + '</pre>';
+        } catch (err) {
+          resultBox.innerHTML = '<pre>Verbindung zum Server fehlgeschlagen.</pre>';
+        }
+      }
+    </script>
+  </body>
+</html>
